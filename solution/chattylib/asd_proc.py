@@ -2,6 +2,7 @@
 
 Everything for a row at time t is taken from frames <= t and audio <= t.
 """
+import os
 import wave
 
 import cv2
@@ -102,7 +103,7 @@ def extract_clip(clip, info, rows, clips_dir):
     """
     fps = float(info.get("fps") or 25.0)
     wav_path = clips_dir + "/" + clip + ".wav"
-    has_audio = wave is not None and __import__("os").path.exists(wav_path)
+    has_audio = os.path.exists(wav_path)
     mel = None
     if has_audio:
         wav, sr = read_wav(wav_path)

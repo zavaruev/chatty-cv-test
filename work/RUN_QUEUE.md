@@ -29,8 +29,15 @@ Accept only if test BA >= 0.68.
 
 ## 2. Mood: dependent metrics + stronger model
 
-1. Regenerate dev/test probabilities with the deployed model, then tune a calm-margin rule
-   with actor-grouped CV on dev (`work/tune_mood_postproc.py`, to be written):
+Measured with the stored HSEmotion features (no neural runs): with the calm-margin rule
+(if max(p_sad, p_angry) - p_calm < m, answer calm) on the teacher, margin 0.1-0.2 improves
+everything at once on test: macro F1 0.674 -> 0.678, calm->sad/angry 0.293 -> 0.214,
+race gap 0.180 -> 0.174, age gap 0.043 -> 0.022; margin 0.5 gives calm 0.102 at F1 0.654.
+Actor-grouped CV on dev suggests m ~ 0.3 for calm <= 0.10. Apply and re-validate on the
+deployed model (needs a real run after 11:00).
+
+1. Regenerate dev/test probabilities with the deployed model, then tune the calm margin
+   with actor-grouped CV on dev:
    if p(sad)+p(angry) exceeds p(calm) by less than `m`, answer calm; pick `m` that keeps
    macro F1 and minimises calm->sad/angry on held-out actors.
 2. Train two more B0 variants (seed/longer schedule, stronger camera augmentation) and
