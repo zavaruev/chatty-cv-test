@@ -12,3 +12,15 @@ work/answers/*.json
 __pycache__/
 *.pyc
 submission/solution.tar.gz
+work/logs/
+work/*.onnx
+work/*.npz
+work/*.json
+work/*.txt
+work/minidata2/
+work/bin/
+work/answers/
+work/models/
+work/nb_lines/
+work/nb_dbg/
+work/nb_synth/
