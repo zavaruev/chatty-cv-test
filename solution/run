@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""/solution/run <task> /in <answers file> [--variant av|v]
+
+Entry point of the container. Tasks that are not implemented exit with code 3.
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, HERE)
+
+TASKS = {"asd", "age", "mood", "gestures", "teach", "notebook", "pose", "lips"}
+
+
+def main(argv):
+    if len(argv) < 3:
+        print("usage: run <task> /in <out> [--variant av|v]", file=sys.stderr)
+        return 2
+    task, inp, out = argv[0], argv[1], argv[2]
+    extra = argv[3:]
+    variant = "av"
+    for i, a in enumerate(extra):
+        if a == "--variant" and i + 1 < len(extra):
+            variant = extra[i + 1]
+        elif a.startswith("--variant="):
+            variant = a.split("=", 1)[1]
+    if task not in TASKS:
+        return 3
+    try:
+        mod = __import__(f"tasks.{task}", fromlist=["main"])
+    except ImportError:
+        return 3
+    if not hasattr(mod, "main"):
+        return 3
+    return mod.main(inp, out, variant)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

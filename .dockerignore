@@ -1,0 +1,6 @@
+*
+!Dockerfile.arm64
+!Dockerfile.amd64
+!build/arm64/site-packages
+!build/amd64/site-packages
+!solution

@@ -1,0 +1,13 @@
+data/
+build/
+runs/
+.venv/
+*.pt
+work/minidata/
+work/models/
+work/nb_lines/
+work/nb_dbg/
+work/nb_synth/
+work/answers/*.json
+__pycache__/
+*.pyc
