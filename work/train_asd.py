@@ -138,7 +138,7 @@ def main():
     torch.manual_seed(a.seed)
     torch.set_num_threads(16)
     vo = a.variant == "v"
-    dev = "cpu"
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
 
     mouth, face, mel, keys, faces, clip = load_features("dev")
     y = keys[:, 1].astype(int)
@@ -155,10 +155,10 @@ def main():
     tr_dl = DataLoader(tr, batch_size=a.batch, shuffle=True, num_workers=0, drop_last=True)
     va_dl = DataLoader(va, batch_size=512, shuffle=False, num_workers=0)
 
-    model = ASDNet(use_audio=not vo)
+    model = ASDNet(use_audio=not vo).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epochs)
-    pw = torch.tensor((1 - y[~is_val].mean()) / max(y[~is_val].mean(), 1e-3))
+    pw = torch.tensor((1 - y[~is_val].mean()) / max(y[~is_val].mean(), 1e-3)).to(dev)
     crit = nn.BCEWithLogitsLoss(pos_weight=pw)
 
     best = -1
@@ -167,6 +167,7 @@ def main():
         model.train()
         tot = n = 0
         for m, f, au, yy in tr_dl:
+            m, f, au, yy = m.to(dev), f.to(dev), au.to(dev), yy.to(dev)
             opt.zero_grad()
             logits = model(m, f, None if vo else au)
             loss = crit(logits.flatten(), yy.float())
@@ -182,13 +183,13 @@ def main():
             torch.save(model.state_dict(), ckpt)
     model.load_state_dict(torch.load(ckpt))
     print("best val BA", best)
-    model.eval()
+    model.cpu().eval()
     m = torch.randn(1, 5, 48, 48)
     f = torch.randn(1, 1, 64, 64)
     au = torch.randn(1, 40, 60)
     args = (m, f) if vo else (m, f, au)
     names = ["mouth", "face"] + ([] if vo else ["mel"])
-    torch.onnx.export(model, args, f"/w/work/asd_{a.variant}.onnx", opset_version=17, input_names=names,
+    torch.onnx.export(model, args, f"/w/work/asd_{a.variant}.onnx", opset_version=17, dynamo=False, input_names=names,
                       output_names=["logit"], dynamic_axes={n: {0: "batch"} for n in names})
     print("saved onnx")
 

@@ -85,7 +85,7 @@ def main():
     a = ap.parse_args()
     dev = a.device
     ds = SynthDS()
-    dl = DataLoader(ds, batch_size=a.batch, num_workers=0, collate_fn=collate)
+    dl = DataLoader(ds, batch_size=a.batch, num_workers=4, collate_fn=collate, persistent_workers=True)
     model = CRNN().to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.steps)
@@ -112,7 +112,7 @@ def main():
     torch.save(model.state_dict(), a.ckpt)
     model.eval()
     x = torch.randn(1, 1, 48, 320).to(dev)
-    torch.onnx.export(model, x, a.out, opset_version=17, input_names=["input"], output_names=["logits"],
+    torch.onnx.export(model, x, a.out, opset_version=17, dynamo=False, input_names=["input"], output_names=["logits"],
                       dynamic_axes={"input": {0: "batch", 3: "width"}, "logits": {0: "batch", 1: "time"}})
     print("saved", a.out)
 

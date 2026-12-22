@@ -12,6 +12,17 @@ def sample(rng, lo_hi):
     return float(rng.uniform(*lo_hi))
 
 
+_GRID = {}
+
+
+def _grid(h, w):
+    key = (h, w)
+    if key not in _GRID:
+        ys, xs = np.mgrid[0:h, 0:w]
+        _GRID[key] = ys.astype(np.float32), xs.astype(np.float32)
+    return _GRID[key]
+
+
 def camera_degrade(img, rng, strength=1.0):
     """img: BGR uint8 (any size). Returns BGR uint8, same size."""
     h, w = img.shape[:2]
@@ -22,7 +33,7 @@ def camera_degrade(img, rng, strength=1.0):
     if abs(k1) > 0.02:
         f = np.hypot(w, h) / 2
         cx, cy = (w - 1) / 2, (h - 1) / 2
-        ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+        ys, xs = _grid(h, w)
         xn, yn = (xs - cx) / f, (ys - cy) / f
         r2 = xn * xn + yn * yn
         s = 1 - k1 * r2
@@ -56,7 +67,7 @@ def camera_degrade(img, rng, strength=1.0):
     # 4. sensor noise
     sig = sample(rng, (0.0, 7.0)) * strength
     if sig > 0.1:
-        n = rng.standard_normal(x.shape).astype(np.float32)
+        n = rng.standard_normal(x.shape, dtype=np.float32)
         x = x + n * sig * np.sqrt(np.clip(x, 4, 255) / 127.5)
     x = np.clip(x, 0, 255).astype(np.uint8)
 

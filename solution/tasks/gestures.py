@@ -7,10 +7,12 @@ import numpy as np
 from chattylib import common, nn
 
 CLASSES = ["call", "dislike", "fist", "like", "no_gesture", "ok", "one", "palm", "peace", "point"]
-WIDTH, HEIGHT = 256, 192
+WIDTH, HEIGHT = 320, 240
 MEAN = np.array([0.485, 0.456, 0.406], np.float32) * 255
 STD = np.array([0.229, 0.224, 0.225], np.float32) * 255
 BATCH = 32
+# below this max softmax probability we answer no_gesture (fewer false gestures on empty frames)
+CONF_THRESHOLD = 0.8
 
 
 def preprocess(path):
@@ -23,15 +25,19 @@ def preprocess(path):
 
 
 def main(inp, out, variant="av"):
-    meta = common.read_meta(inp)
-    classes = meta.get("classes") or CLASSES
+    common.read_meta(inp)
+    # fixed class order used at training time (meta.json lists them in a different order)
+    classes = CLASSES
     names = common.list_images(inp)
     rows = []
     for i in range(0, len(names), BATCH):
         chunk = names[i:i + BATCH]
         x = np.stack([preprocess(os.path.join(inp, "img", n)) for n in chunk])
         logits = nn.run("gestures.onnx", {"input": x})[0]
-        pred = logits.argmax(1)
-        rows += [[common.image_id(n), classes[int(p)]] for n, p in zip(chunk, pred)]
+        probs = nn.softmax(logits)
+        pred = probs.argmax(1)
+        conf = probs.max(1)
+        rows += [[common.image_id(n), classes[int(p)] if c >= CONF_THRESHOLD else "no_gesture"]
+                 for n, p, c in zip(chunk, pred, conf)]
     common.write_csv(out, ["id", "gesture"], rows)
     return 0

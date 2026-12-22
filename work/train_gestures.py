@@ -36,6 +36,7 @@ class GestDS(Dataset):
     def __getitem__(self, i):
         path, lab = self.items[i]
         img = cv2.imread(path, cv2.IMREAD_COLOR)
+        img = cv2.resize(img, tuple(self.size), interpolation=cv2.INTER_AREA)
         rng = np.random.default_rng(random.randrange(1 << 30) + i)
         if self.train:
             if rng.random() < 0.5:
@@ -47,7 +48,7 @@ class GestDS(Dataset):
             img *= float(rng.uniform(0.8, 1.2))
             img += float(rng.uniform(-15, 15))
             img = np.clip(img, 0, 255)
-        img = cv2.resize(img, tuple(self.size), interpolation=cv2.INTER_AREA).astype(np.float32)
+        img = img.astype(np.float32)
         img = (img - MEAN) / STD
         return torch.from_numpy(img.transpose(2, 0, 1).copy()), self.classes.index(lab)
 
@@ -94,6 +95,7 @@ def main():
     ap.add_argument("--out", default="/w/work/gestures.onnx")
     ap.add_argument("--ckpt", default="/w/work/gestures.pt")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=0)
     a = ap.parse_args()
     random.seed(a.seed)
     np.random.seed(a.seed)
@@ -111,7 +113,7 @@ def main():
 
     tr = GestDS(tr_items, classes, (a.width, a.height), True)
     va = GestDS(val_items, classes, (a.width, a.height), False)
-    tr_dl = DataLoader(tr, batch_size=a.batch, shuffle=True, num_workers=0, drop_last=True)
+    tr_dl = DataLoader(tr, batch_size=a.batch, shuffle=True, num_workers=a.workers, drop_last=True, persistent_workers=a.workers > 0)
     va_dl = DataLoader(va, batch_size=128, shuffle=False, num_workers=0)
 
     model = make_model(a.arch, len(classes)).to(dev)
@@ -140,9 +142,9 @@ def main():
     model.load_state_dict(torch.load(a.ckpt))
     print("best val macroF1", best)
 
-    model.eval()
+    model.cpu().eval()
     dummy = torch.randn(1, 3, a.height, a.width)
-    torch.onnx.export(model, dummy, a.out, opset_version=17, input_names=["input"], output_names=["logits"],
+    torch.onnx.export(model, dummy, a.out, opset_version=17, dynamo=False, input_names=["input"], output_names=["logits"],
                       dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}})
     print("saved", a.out)
 

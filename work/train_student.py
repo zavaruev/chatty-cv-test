@@ -179,10 +179,10 @@ def main():
             torch.save(model.state_dict(), ckpt)
     model.load_state_dict(torch.load(ckpt))
     print("best", best)
-    model.eval()
+    model.cpu().eval()
     dummy = torch.randn(1, 3, a.size, a.size)
     out = a.out or f"/w/work/{a.task}_student.onnx"
-    torch.onnx.export(model, dummy, out, opset_version=17, input_names=["input"], output_names=["logits"],
+    torch.onnx.export(model, dummy, out, opset_version=17, dynamo=False, input_names=["input"], output_names=["logits"],
                       dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}})
     print("saved", out)
 

@@ -54,7 +54,7 @@ class ASDNet(nn.Module):
         self.head = nn.Sequential(nn.Linear(fin, hidden), nn.ReLU(inplace=True), nn.Dropout(0.2),
                                   nn.Linear(hidden, 1))
 
-    def forward(self, mouth, face, mel):
+    def forward(self, mouth, face, mel=None):
         z = [self.mouth(mouth), self.face(face)]
         if self.use_audio:
             z.append(self.audio(mel))

@@ -148,9 +148,9 @@ def main():
     model.load_state_dict(torch.load(a.ckpt))
     print("best val macroF1", best)
 
-    model.eval()
+    model.cpu().eval()
     dummy = torch.randn(1, 3, a.size, a.size)
-    torch.onnx.export(model, dummy, a.out, opset_version=17, input_names=["input"], output_names=["logits"],
+    torch.onnx.export(model, dummy, a.out, opset_version=17, dynamo=False, input_names=["input"], output_names=["logits"],
                       dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}})
     print("saved", a.out)
 

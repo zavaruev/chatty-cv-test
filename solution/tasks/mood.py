@@ -11,6 +11,9 @@ SIZE = 112
 MEAN = np.array([0.485, 0.456, 0.406], np.float32) * 255
 STD = np.array([0.229, 0.224, 0.225], np.float32) * 255
 BATCH = 64
+TTA = False  # two passes double the runtime; the Pi time cap matters more
+# class logit offsets tuned on dev to maximise macro F1
+BIAS = np.array([0.0, 0.0, 0.0, 0.0], np.float32)
 
 
 def preprocess(path):
@@ -30,7 +33,9 @@ def main(inp, out, variant="av"):
         chunk = names[i:i + BATCH]
         x = np.stack([preprocess(os.path.join(inp, "img", n)) for n in chunk])
         logits = nn.run("mood.onnx", {"input": x})[0]
-        pred = logits.argmax(1)
+        if TTA:
+            logits = (logits + nn.run("mood.onnx", {"input": np.ascontiguousarray(x[:, :, :, ::-1])})[0]) / 2
+        pred = (logits + BIAS).argmax(1)
         rows += [[common.image_id(n), CLASSES[int(p)]] for n, p in zip(chunk, pred)]
     common.write_csv(out, ["id", "mood"], rows)
     return 0

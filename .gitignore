@@ -11,3 +11,4 @@ work/nb_synth/
 work/answers/*.json
 __pycache__/
 *.pyc
+submission/solution.tar.gz
