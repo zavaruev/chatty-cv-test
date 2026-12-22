@@ -53,7 +53,7 @@ def main(inp, out, variant="av"):
         img = common.read_image(os.path.join(inp, "img", im["file_name"]))
         lb, s, x0, y0 = letterbox(img)
         x = lb[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
-        pred = nn.run("pose.onnx", {"images": np.ascontiguousarray(x)})[0][0]   # (56, 8400)
+        pred = nn.run("pose.onnx", {"images": np.ascontiguousarray(x)}, threads=2)[0][0]   # (56, 8400)
         conf = pred[4]
         keep = conf > CONF
         if not keep.any():

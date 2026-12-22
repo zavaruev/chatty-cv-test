@@ -103,6 +103,7 @@ def main():
     ap.add_argument("--out", default="/w/work/age.onnx")
     ap.add_argument("--ckpt", default="/w/work/age.pt")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--init", default=None, help="checkpoint to start from")
     a = ap.parse_args()
     random.seed(a.seed)
     np.random.seed(a.seed)
@@ -129,6 +130,9 @@ def main():
     va_dl = DataLoader(va, batch_size=128, shuffle=False, num_workers=a.workers)
 
     model = make_model(a.arch, 3).to(dev)
+    if a.init:
+        model.load_state_dict(torch.load(a.init))
+        print("initialized from", a.init)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=5e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epochs)
     crit = nn.CrossEntropyLoss(label_smoothing=0.05)

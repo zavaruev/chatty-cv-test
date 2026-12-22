@@ -24,7 +24,7 @@ def read_line(img, y0, y1, x0, x1):
     h, w = gray.shape
     nw = max(8, min(MAXW, int(round(w * H / h))))
     x = cv2.resize(gray, (nw, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
-    logits = nn.run("nb_crnn.onnx", {"input": x[None, None]})[0][0]
+    logits = nn.run("nb_crnn.onnx", {"input": x[None, None]}, threads=2)[0][0]
     idx = logits.argmax(-1)
     out, prev = [], -1
     for k in idx:
