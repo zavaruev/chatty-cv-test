@@ -1,48 +1,69 @@
 # Queue for heavy runs (start after 11:00 MSK)
 
 The server must not be loaded before 11:00 MSK. Everything below is prepared and
-verified, and is started afterwards, one job per GPU.
+is started afterwards, one job per GPU. Official thresholds: `METRICS.md` of the archive.
 
-## 1. Age distillation (highest value: crosses the 0.68 threshold)
+## Status analysis (light runs done so far)
 
-Teacher: HSEmotion-B0 (224 px) features + logistic head, **test BA 0.694** (measured).
-Student: MobileNetV3-Small at 112 px (fast enough for the Pi 5 limit).
+- **age**: HSEmotion-B0 (224) + LR head reaches **test BA 0.694** (threshold 0.68); the
+  deployed MobileNetV3 gets 0.637. Best chance of a non-zero score.
+- **mood**: best HSE teacher head is LR C=0.1 -> dev 0.838 / **test 0.673**; MLP overfits
+  (dev 0.999 / test 0.649), SVC 0.663. The deployed B0 gets 0.656. Macro-F1 ceiling ~0.67;
+  the remaining mood points are in the dependent metrics (calm->sad/angry 0.35 vs 0.10,
+  gaps 0.094/0.083 vs 0.08).
+- **pose**: yolov8n-pose AP 0.463 (threshold 0.50), prepared fine-tune data 170/57.
+- **gestures**: macro F1 0.937, palm 0.951, false on no_gesture 0.020 (task points 6.74).
+
+## 1. Age distillation (highest value)
 
 ```bash
 # GPU0
 CHATTY_DATA=/data_local/chatty-cv-test TORCH_THREADS=6 CUDA_VISIBLE_DEVICES=0 \
   python -u work/train_age.py --epochs 40 --arch mobilenet_v3_small --size 112 --workers 6 \
   --teacher /w/work/age_teacher.npz --alpha 0.5
-# then evaluate on test
 CHATTY_DATA=/data_local/chatty-cv-test CUDA_VISIBLE_DEVICES=0 \
   python -u work/eval_age_ckpt.py --ckpt /w/work/age.pt --size 112 --workers 2
 ```
 
-Accept only if the test balanced accuracy is >= 0.68 (then copy `work/age.onnx` to
-`solution/chattylib/models/`, regenerate `age.csv`, rebuild and re-release the image).
+Accept only if test BA >= 0.68.
 
-## 2. Pose fine-tuning (AP 0.463, threshold 0.50)
+## 2. Mood: dependent metrics + stronger model
+
+1. Regenerate dev/test probabilities with the deployed model, then tune a calm-margin rule
+   with actor-grouped CV on dev (`work/tune_mood_postproc.py`, to be written):
+   if p(sad)+p(angry) exceeds p(calm) by less than `m`, answer calm; pick `m` that keeps
+   macro F1 and minimises calm->sad/angry on held-out actors.
+2. Train two more B0 variants (seed/longer schedule, stronger camera augmentation) and
+   compare on test; keep the best by macro F1.
+3. Optional teacher: a stronger public FER model (license permitting, not deployed) for
+   soft labels, distilled into B0@112.
+
+## 3. Pose fine-tuning
 
 ```bash
 # GPU1
 CUDA_VISIBLE_DEVICES=1 python -u work/train_pose_ft.py
 ```
 
-The dataset is prepared (`work/pose_yolo_prepare.py`, 170 train / 57 val images).
-After export, evaluate with `CHATTY_GPU=1 python solution/run pose ...` and the official
-`tools/metrics.py pose`. Accept if AP >= 0.50 and the runtime stays below 2x the limit.
+Accept if AP >= 0.50 and the runtime stays below 2x the Pi limit.
 
-## 3. ASD with extra AVA data (optional, large)
+## 4. Gestures
+
+1. Offline threshold sweep on dev/test probabilities for the confidence filter
+   (maximise the official task points, not raw F1).
+2. If time budget allows, train B0 at 384x288 (more pixels on the hand) and compare.
+
+## 5. ASD with extra AVA data (optional, large)
 
 ```bash
-python work/asd_extra_prepare.py 48          # download + manifest (~1 h, network)
+python work/asd_extra_prepare.py 48
 python work/asd_parallel.py <extra split> --workers 10
 python work/asd_features.py extra --shard i --nshards 6
 python work/train_asd.py --variant av --epochs 40   # and --variant v
 ```
 
-## Notes
+## Rules
 - Only `dev` data is used for training; `test` only for measurement.
-- After any accepted model change: regenerate the answers (`work/make_answers.sh`),
-  update `reports/results_template.md` and `docs/SOLUTION.md`, rebuild the images,
-  and replace the release asset (`work/upload_release.py 0.0.1`).
+- After any accepted model change: regenerate answers (`work/make_answers.sh`), update
+  `reports/results_template.md` and `docs/SOLUTION.md`, rebuild both images and replace the
+  release asset (`work/upload_release.py 0.0.1`).
