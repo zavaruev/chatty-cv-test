@@ -1,16 +1,16 @@
 # Changelog
 
-## 0.0.1 — 2026-12-22
+## 0.0.1 - 2026-12-22
 
-Первый релиз решения тестового задания Chatty CV.
+First release of the Chatty CV test solution.
 
-**Сдано**
-- Образ контейнера `linux/arm64` (`solution.tar.gz`, `/solution/run`), все модели внутри, без сети.
-- Обязательные задачи: `asd` (варианты `av` и `v`, каузальные), `age`, `mood`.
-- Все пять модулей: `gestures`, `pose`, `notebook`, `teach`, `lips`.
+**Submitted**
+- `linux/arm64` container image (`solution.tar.gz`, `/solution/run`), all models inside, fully offline.
+- Mandatory tasks: `asd` (variants `av` and `v`, causal), `age`, `mood`.
+- All five modules: `gestures`, `pose`, `notebook`, `teach`, `lips`.
 
-**Метрики на `test`** (главная метрика задачи / task points)
-| задача | значение | task points |
+**Metrics on `test`** (main metric / task points)
+| task | value | task points |
 |---|---|---|
 | asd av | BA 0.670 | 0.00 |
 | asd v | BA 0.586 | 0.00 |
@@ -22,12 +22,12 @@
 | teach | known acc 0.081 | 0.00 |
 | lips | WER 0.814 | 0.00 |
 
-**Проверки**
-- Причинность ASD: официальная логика склейки (`asd_input` / `compare_causal`) — 100% совпадение решений, оба варианта.
-- `tools/check_submission.py` на x86-эквиваленте образа (мини-копия age): формат, запуск, метрики.
-- 55 автотестов, покрытие кода решения 96% (`pytest --cov`).
-- CI GitHub Actions: unit-тесты + сборка `linux/arm64` образа под QEMU и smoke-тесты.
+**Checks**
+- ASD causality: the official logic (`asd_input` / `compare_causal`) - 100% of decisions match, both variants.
+- `tools/check_submission.py` against the x86 equivalent of the image (mini age copy): run, answer format, metrics.
+- 77 automated tests, 100% statement coverage of the solution code (`pytest --cov`).
+- GitHub Actions CI: unit tests + `linux/arm64` image build under QEMU with smoke tests.
 
-**Лицензия**
-- AGPL-3.0 с возможностью коммерческой лицензии; сторонние веса и данные — под своими лицензиями
-  (`reports/TRAINING.md`, `reports/results_template.md`).
+**License**
+- AGPL-3.0 with a commercial licensing option; third-party weights and datasets keep their own
+  licenses (`reports/TRAINING.md`, `reports/results_template.md`).
