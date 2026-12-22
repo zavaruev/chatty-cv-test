@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Byte-compile the solution
+        run: python -m compileall -q solution
+      - name: Run tests
+        run: pytest -q tests
+
+  build-arm64:
+    name: Build linux/arm64 image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        run: docker buildx build --platform linux/arm64 -f Dockerfile.ci -t chatty-cv-solution:ci --load .
+      - name: Smoke test under emulation
+        run: |
+          set +e
+          docker run --rm --platform linux/arm64 chatty-cv-solution:ci /solution/run bogus /in /out
+          code=$?
+          set -e
+          echo "exit code: $code"
+          test "$code" -eq 3
+      - name: Import a real task under arm64
+        run: |
+          docker run --rm --platform linux/arm64 chatty-cv-solution:ci \
+            python -c "import sys; sys.path.insert(0, '/solution'); import tasks.age, tasks.asd, tasks.pose; print('import ok')"
