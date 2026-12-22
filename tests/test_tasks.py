@@ -101,6 +101,21 @@ def test_teach_known_and_unknown(tmp_path, monkeypatch):
 
 
 # ------------------------------------------------------------------ pose
+def test_pose_nms_keeps_distinct_people(make_input, tmp_path, monkeypatch):
+    images = [{"id": 7, "file_name": "id00.jpg", "width": 40, "height": 40}]
+    inp, _ = make_input({"task": "pose", "count": 1}, n_imgs=1,
+                        extra={"images.json": json.dumps(images)})
+    pred = np.zeros((1, 56, 8400), np.float32)
+    for j, cx in enumerate([100, 105, 500]):     # two overlapping detections + one far away
+        pred[0, 0:4, j] = [cx, 320, 50, 100]
+        pred[0, 4, j] = 0.9 - 0.05 * j
+        pred[0, 5:, j] = np.tile([cx, 300.0, 0.9], 17)
+    monkeypatch.setattr(nn, "run", lambda name, feeds, threads=1: [pred])
+    out = str(tmp_path / "pose.json")
+    pose.main(inp, out)
+    assert len(json.load(open(out))) == 2
+
+
 def test_pose_task(make_input, tmp_path, monkeypatch):
     images = [{"id": 7, "file_name": "id00.jpg", "width": 40, "height": 40}]
     inp, _ = make_input({"task": "pose", "count": 1}, n_imgs=1,
@@ -184,3 +199,27 @@ def test_asd_task(make_input, tmp_path, monkeypatch):
     assert rows[0]["clip_id"] == "c" and rows[0]["face_id"] == "c:aa" and rows[0]["t_s"] == "0.00"
     assert [r["speaking"] for r in rows] == ["1", "0"]
     assert 0 <= float(rows[0]["score"]) <= 1
+
+
+def test_asd_video_only_variant(make_input, tmp_path, monkeypatch):
+    """Variant v must not feed audio to the model."""
+    faces = "clip_id,t_s,face_id,x1,y1,x2,y2,face_px\nc,0.00,c:aa,100,100,200,200,100\n"
+    inp, _ = make_input({"task": "asd", "clips": {"c": {"duration_s": 24.0, "fps": 25.0}},
+                         "duration_s": 24.0, "decisions_per_s": 5}, n_imgs=0, extra={"faces.csv": faces})
+
+    def _extract(clip, info, rows, clips_dir):
+        n = len(rows)
+        return (np.zeros((n, 5, 48, 48), np.uint8), np.zeros((n, 64, 64), np.uint8),
+                np.zeros((n, 40, 60), np.float16), np.array([[r["t"], 0, 50.0] for r in rows], np.float64),
+                np.array([r["face"] for r in rows]))
+    monkeypatch.setattr(asd.asd_proc, "extract_clip", _extract)
+    seen = []
+
+    def _run(name, feeds, threads=1):
+        seen.append((name, sorted(feeds)))
+        return [np.array([[3.0]], np.float32)]
+    monkeypatch.setattr(nn, "run", _run)
+    out = str(tmp_path / "v.csv")
+    assert asd.main(inp, out, "v") == 0
+    assert seen[0][0] == "asd_v.onnx"
+    assert seen[0][1] == ["face", "mouth"]

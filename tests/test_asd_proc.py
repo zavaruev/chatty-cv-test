@@ -58,6 +58,18 @@ def test_read_wav(tmp_path):
     assert -1 <= y.min() and y.max() <= 1
 
 
+def test_read_wav_stereo(tmp_path):
+    p = tmp_path / "s.wav"
+    x = np.zeros((800, 2), np.int16)
+    with wave.open(str(p), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(x.tobytes())
+    y, sr = asd_proc.read_wav(str(p))
+    assert sr == 16000 and len(y) == 800
+
+
 class FakeCap:
     def __init__(self, n=10):
         self.i, self.n = 0, n
