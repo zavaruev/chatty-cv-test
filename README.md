@@ -3,8 +3,8 @@
 Решение тестового задания «инженер компьютерного зрения, робот Chatty» (CrazyBots):
 образ контейнера `linux/arm64`, который отвечает на задачи через `/solution/run <task> /in <out> [--variant av|v]`.
 
-**Образ для сдачи:** [solution.tar.gz (release v1)](https://github.com/zavaruev/chatty-cv-test/releases/download/v1/solution.tar.gz) -
-загружается `docker load -i solution.tar.gz`, тег `chatty-cv-solution:latest`, архитектура linux/arm64, ~199 МБ.
+**Образ для сдачи:** [solution.tar.gz (release 0.0.1)](https://github.com/zavaruev/chatty-cv-test/releases/download/0.0.1/solution.tar.gz) -
+загружается `docker load -i solution.tar.gz`, тег `chatty-cv-solution:latest`, архитектура linux/arm64, ~218 МБ.
 
 ## Результаты на `test`
 
