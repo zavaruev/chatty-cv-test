@@ -60,6 +60,18 @@ Accept if AP >= 0.50 and the runtime stays below 2x the Pi limit.
    (maximise the official task points, not raw F1).
 2. If time budget allows, train B0 at 384x288 (more pixels on the hand) and compare.
 
+## 4b. Teach embedding
+
+Fine-tune the embedding on the dev objects (classification with a cosine head), then
+evaluate the exported embedding on the test split with prototype kNN (threshold 0.45):
+
+```bash
+# GPU2
+CUDA_VISIBLE_DEVICES=2 python -u work/train_teach_embed.py --epochs 30 --device cuda
+```
+
+Accept if the real test known accuracy improves over the current 0.081 (ideally >= 0.45).
+
 ## 5. ASD with extra AVA data (optional, large)
 
 ```bash
