@@ -27,6 +27,14 @@ do_notebook() {
     python solution/run notebook $D/data/notebook/test/input work/answers/notebook.csv
     python $T/tools/metrics.py notebook $D/data/notebook/test/labels.csv work/answers/notebook.csv
 }
+do_pose() {
+    python solution/run pose $D/data/pose/test/input work/answers/pose.json
+    python $T/tools/metrics.py pose $D/data/pose/test/keypoints.json work/answers/pose.json
+}
+do_lips() {
+    python solution/run lips $D/data/lips/test/input work/answers/lips.csv
+    python $T/tools/metrics.py lips $D/data/lips/test/labels.csv work/answers/lips.csv
+}
 do_asd() {
     python solution/run asd $D/data/asd/test/input work/answers/asd_av.csv --variant av
     python $T/tools/metrics.py asd $D/data/asd/test/faces.csv work/answers/asd_av.csv
@@ -35,6 +43,6 @@ do_asd() {
 }
 case "${1:-all}" in
     age) do_age ;; mood) do_mood ;; gestures) do_gestures ;; teach) do_teach ;;
-    notebook) do_notebook ;; asd) do_asd ;;
-    all) do_age; do_mood; do_gestures; do_notebook; do_asd ;;
+    notebook) do_notebook ;; asd) do_asd ;; pose) do_pose ;; lips) do_lips ;;
+    all) do_age; do_mood; do_gestures; do_notebook; do_teach; do_pose; do_lips; do_asd ;;
 esac

@@ -64,15 +64,16 @@ def embed(model, paths):
             im = cv2.resize(im, (model.size, model.size))
             im = cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
             batch.append(((im - MEAN) / STD).transpose(2, 0, 1))
-        x = torch.from_numpy(np.stack(batch))
+        x = torch.from_numpy(np.stack(batch)).to(model.device if hasattr(model, "device") else next(model.parameters()).device)
         z = model(x)
-        out.append(z.numpy())
+        out.append(z.cpu().numpy())
     z = np.concatenate(out)
     return z / (np.linalg.norm(z, axis=1, keepdims=True) + 1e-9)
 
 
 def run(name, size=224):
-    model = Enc(name, size).eval()
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    model = Enc(name, size).to(dev).eval()
     train, img = load_items("dev")
     protos, plabels = [], []
     for lab, paths in train.items():

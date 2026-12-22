@@ -8,14 +8,16 @@
 | FairFace | https://github.com/joojs/fairface | train (dev задания), val (test задания) | age | CC BY 4.0 |
 | CREMA-D | https://github.com/CheyneyComputerScience/CREMA-D | dev/test задания | mood | ODbL / DbCL |
 | HaGRIDv2 | https://github.com/hukenovs/hagrid | проверочная часть задания | gestures | HaGRID license |
-| CORe50 | https://vlomonaco.github.io/core50/ | dev/test задания (эксперименты) | teach | CC BY 4.0 |
+| CORe50 | https://vlomonaco.github.io/core50/ | dev/test задания | teach | CC BY 4.0 |
+| GRID audiovisual corpus | https://spandh.dcs.shef.ac.uk/gridcorpus/ | dev/test задания | lips | CC BY 4.0 |
 
 ## Готовые веса / Pretrained weights
 
 | модель | ссылка | на каких данных учена (по описанию авторов) | для какой задачи | лицензия |
 |---|---|---|---|---|
-| torchvision EfficientNet-B0 ImageNet | https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth | ImageNet-1k | age, mood, gestures | BSD-3-Clause |
+| torchvision EfficientNet-B0 ImageNet | https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth | ImageNet-1k | age, mood, gestures, teach | BSD-3-Clause |
 | torchvision MobileNetV3-Small ImageNet | https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth | ImageNet-1k | gestures/notebook эксперименты | BSD-3-Clause |
+| YOLOv8n-pose (ultralytics) | https://github.com/ultralytics/assets/releases | COCO keypoints | pose | AGPL-3.0 |
 | HSEmotion enet_b0_8_best_vgaf | https://github.com/HSE-asavchenko/face-emotion-recognition | AffectNet + AFEW и др. | только эксперименты (в образ не входит) | MIT |
 | dima806/fairface_age_image_detection (ONNX) | https://huggingface.co/onnx-community/fairface_age_image_detection-ONNX | FairFace (ViT-B/16) | только эксперимент-учитель (в образ не входит) | Apache-2.0 |
 

@@ -21,8 +21,10 @@ def session(name, threads=1):
         so.intra_op_num_threads = threads
         so.inter_op_num_threads = 1
         so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        _SESSIONS[key] = ort.InferenceSession(model_path(name), sess_options=so,
-                                             providers=["CPUExecutionProvider"])
+        providers = ["CPUExecutionProvider"]
+        if os.environ.get("CHATTY_GPU"):      # local evaluation only; the image never sets this
+            providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        _SESSIONS[key] = ort.InferenceSession(model_path(name), sess_options=so, providers=providers)
     return _SESSIONS[key]
 
 

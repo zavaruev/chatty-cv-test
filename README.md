@@ -16,6 +16,9 @@
 | mood | macro F1 | 0.656 | 0.65 | 0.80 | 1.54 |
 | gestures | macro F1 | 0.937 | 0.90 | 0.97 | 6.74 |
 | notebook | lines read exactly | 0.014 | 0.95 | 0.99 | 0.00 |
+| pose | AP | 0.463 | 0.50 | 0.62 | 0.00 |
+| teach | known accuracy | 0.081 | 0.45 | 0.80 | 0.00 |
+| lips | WER | 0.814 | 0.35 | 0.15 | 0.00 |
 
 Полные выводы `tools/metrics.py` и разбор ошибок - в `reports/results_template.md`.
 
