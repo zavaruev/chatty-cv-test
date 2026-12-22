@@ -28,7 +28,8 @@ def items(task, split):
 def main(task, size):
     so = ort.SessionOptions()
     so.intra_op_num_threads = 12
-    sess = ort.InferenceSession(FEAT, sess_options=so, providers=["CPUExecutionProvider"])
+    providers = ["CUDAExecutionProvider", "CPUExecutionProvider"] if os.environ.get("CHATTY_GPU") else ["CPUExecutionProvider"]
+    sess = ort.InferenceSession(FEAT, sess_options=so, providers=providers)
     iname = sess.get_inputs()[0].name
     out = {}
     for split in ["dev", "test"]:

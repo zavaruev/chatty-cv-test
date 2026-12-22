@@ -33,8 +33,9 @@ def load_split(split):
 
 
 class AgeDS(Dataset):
-    def __init__(self, items, size, train):
+    def __init__(self, items, size, train, teacher=None):
         self.items, self.size, self.train = items, size, train
+        self.teacher = teacher
 
     def __len__(self):
         return len(self.items)
@@ -58,7 +59,11 @@ class AgeDS(Dataset):
         else:
             img = cv2.resize(img, (self.size, self.size), interpolation=cv2.INTER_AREA).astype(np.float32)
         img = (img - MEAN) / STD
-        return torch.from_numpy(img.transpose(2, 0, 1).copy()), y
+        iid = os.path.basename(path).rsplit(".", 1)[0]
+        t = self.teacher.get(iid) if self.teacher else None
+        if t is None:
+            t = np.zeros(3, np.float32)
+        return torch.from_numpy(img.transpose(2, 0, 1).copy()), y, torch.from_numpy(t)
 
 
 def make_model(arch, ncls):
@@ -85,7 +90,7 @@ def evaluate(model, dl, dev):
     model.eval()
     ys, ps = [], []
     with torch.no_grad():
-        for x, y in dl:
+        for x, y, _ in dl:
             out = model(x.to(dev))
             ys += y.tolist()
             ps += out.argmax(1).tolist()
@@ -104,6 +109,8 @@ def main():
     ap.add_argument("--ckpt", default="/w/work/age.pt")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--init", default=None, help="checkpoint to start from")
+    ap.add_argument("--teacher", default=None, help="npz with ids/probs soft labels")
+    ap.add_argument("--alpha", type=float, default=0.0)
     a = ap.parse_args()
     random.seed(a.seed)
     np.random.seed(a.seed)
@@ -118,7 +125,11 @@ def main():
     val_items, tr_items = items[:nval], items[nval:]
     print(f"train {len(tr_items)} val {len(val_items)}")
 
-    tr = AgeDS(tr_items, a.size, True)
+    teacher = None
+    if a.teacher and a.alpha > 0:
+        z = np.load(a.teacher)
+        teacher = {i: p.astype(np.float32) for i, p in zip(z["ids"], z["probs"])}
+    tr = AgeDS(tr_items, a.size, True, teacher)
     va = AgeDS(val_items, a.size, False)
     counts = np.bincount([y for _, y, _ in tr_items], minlength=3)
     print("class counts", counts)
@@ -141,10 +152,14 @@ def main():
     for ep in range(a.epochs):
         model.train()
         tot = n = 0
-        for x, y in tr_dl:
-            x, y = x.to(dev), y.to(dev)
+        for x, y, t in tr_dl:
+            x, y, t = x.to(dev), y.to(dev), t.to(dev)
             opt.zero_grad()
-            loss = crit(model(x), y)
+            logits = model(x)
+            loss = crit(logits, y)
+            if a.alpha > 0 and t.shape[1] > 1:
+                loss = loss + a.alpha * torch.nn.functional.kl_div(
+                    torch.log_softmax(logits, 1), t.clamp_min(1e-6), reduction="batchmean")
             loss.backward()
             opt.step()
             tot += loss.item() * len(y)
