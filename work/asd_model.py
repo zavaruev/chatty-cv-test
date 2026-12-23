@@ -59,3 +59,28 @@ class ASDNet(nn.Module):
         if self.use_audio:
             z.append(self.audio(mel))
         return self.head(torch.cat(z, 1)).flatten(1)
+
+
+class SeqASDNet(nn.Module):
+    """Causal track model: per-row encoders -> unidirectional GRU over the track -> per-row score."""
+
+    def __init__(self, use_audio=True, hidden=96, rnn=96):
+        super().__init__()
+        self.use_audio = use_audio
+        self.mouth = MouthEnc(64)
+        self.face = FaceEnc(32)
+        self.audio = AudioEnc(64) if use_audio else None
+        fin = 96 + (64 if use_audio else 0)
+        self.inp = nn.Sequential(nn.Linear(fin, hidden), nn.ReLU(inplace=True))
+        self.rnn = nn.GRU(hidden, rnn, num_layers=1, batch_first=True)
+        self.head = nn.Linear(rnn, 1)
+
+    def forward(self, mouth, face, mel=None):
+        # mouth: B,T,5,48,48  face: B,T,1,64,64  mel: B,T,40,60
+        b, t = mouth.shape[:2]
+        z = [self.mouth(mouth.reshape(b * t, *mouth.shape[2:])).reshape(b, t, -1),
+             self.face(face.reshape(b * t, *face.shape[2:])).reshape(b, t, -1)]
+        if self.use_audio:
+            z.append(self.audio(mel.reshape(b * t, *mel.shape[2:])).reshape(b, t, -1))
+        h, _ = self.rnn(self.inp(torch.cat(z, -1)))
+        return self.head(h).squeeze(-1)

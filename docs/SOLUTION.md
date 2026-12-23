@@ -86,13 +86,13 @@ limits of the assignment (see `SUBMISSION.md` of the archive).
 
 ### 4.1 asd - who is speaking (audio+video and video-only)
 
-- **Model:** `asd_av.onnx` / `asd_v.onnx` (~0.5 MB). A small CNN encodes the mouth stack and the face
-  crop, a 1-D CNN encodes the mel spectrogram, the embeddings are concatenated and scored by an MLP.
-  The `v` model has no audio branch.
+- **Model:** `asd_av.onnx` / `asd_v.onnx` (~0.8 MB). Small CNNs encode the mouth stack, the face crop and
+  the mel spectrogram; a unidirectional GRU runs over each face track and scores every row. The `v`
+  model has no audio branch.
 - **Approach:** train on the dev split (48 min of AVA-ActiveSpeaker, 13 878 face rows) with BCE,
   positive weighting and per-track validation. The answer is thresholded at 0.5.
-- **Results:** av - BA 0.750, mAP 0.659, AUC 0.837; v - BA 0.649, mAP 0.524 (threshold passed), AUC 0.714,
-  task points 0.91.
+- **Results:** av - BA 0.783, mAP 0.711, AUC 0.862, small faces 0.715 (threshold passed), task points 0.93;
+  v - BA 0.684, mAP 0.569 (threshold passed), AUC 0.760, task points 1.01.
 - **Limitations:** after the first run, 46 extra AVA-ActiveSpeaker train films (4-minute segments, 460 clips,
   65 463 rows) were added, excluding the task's test films. The thresholds still assume models trained on the
   full AVA, and the Pi 5 real-time limit rules out the heavy pretrained ASD models.
