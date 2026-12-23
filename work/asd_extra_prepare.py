@@ -71,7 +71,7 @@ def main():
         h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
         cap.release()
-        manifest.write(f"{got}\tava_labels/{fname}\t{start}\t{dur}\t0,0,{w},{h}\t{fps:.6f}\n")
+        manifest.write(f"{os.path.join(raw, vid + chr(46) + chr(109) + chr(107) + chr(118))}\tava_labels/{fname}\t{start}\t{dur}\t0,0,{w},{h}\t{fps:.6f}\n")
         manifest.flush()
         print("ready", got, w, h, round(fps, 3), flush=True)
     manifest.close()

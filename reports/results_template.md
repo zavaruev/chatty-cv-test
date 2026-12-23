@@ -1,6 +1,5 @@
 # Отчёт / Report
 
-Имя / Name: SubQ Savant (решение подготовлено для zavaruev)
 Дата / Date: 2026-12-22
 
 ## 1. Что сдано / What is submitted

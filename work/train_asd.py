@@ -132,6 +132,7 @@ def main():
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--extra", action="store_true", help="also train on the extra AVA features")
     a = ap.parse_args()
     random.seed(a.seed)
     np.random.seed(a.seed)
@@ -141,6 +142,14 @@ def main():
     dev = "cuda" if torch.cuda.is_available() else "cpu"
 
     mouth, face, mel, keys, faces, clip = load_features("dev")
+    if a.extra:
+        em, ef, eau, ek, efac, eclip = load_features("extra", feats_dir="/w/data/extra/split/features")
+        mouth = np.concatenate([mouth, em])
+        face = np.concatenate([face, ef])
+        mel = np.concatenate([mel, eau])
+        keys = np.concatenate([keys, ek])
+        faces = np.concatenate([faces, efac])
+        clip = np.concatenate([clip, eclip])
     y = keys[:, 1].astype(int)
     tracks = np.array([f"{c}|{f}" for c, f in zip(clip, faces)], dtype=object)
     uniq = np.array(sorted(set(tracks)))
