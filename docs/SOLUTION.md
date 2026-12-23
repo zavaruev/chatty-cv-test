@@ -91,9 +91,11 @@ limits of the assignment (see `SUBMISSION.md` of the archive).
   The `v` model has no audio branch.
 - **Approach:** train on the dev split (48 min of AVA-ActiveSpeaker, 13 878 face rows) with BCE,
   positive weighting and per-track validation. The answer is thresholded at 0.5.
-- **Results:** av - BA 0.670, mAP 0.501, AUC 0.733; v - BA 0.586, mAP 0.345, AUC 0.613.
-- **Limitations:** the assignment thresholds assume models trained on far more AVA data; here only
-  48 minutes were available, and the Pi 5 real-time limit rules out the heavy pretrained ASD models.
+- **Results:** av - BA 0.750, mAP 0.659, AUC 0.837; v - BA 0.649, mAP 0.524 (threshold passed), AUC 0.714,
+  task points 0.91.
+- **Limitations:** after the first run, 46 extra AVA-ActiveSpeaker train films (4-minute segments, 460 clips,
+  65 463 rows) were added, excluding the task's test films. The thresholds still assume models trained on the
+  full AVA, and the Pi 5 real-time limit rules out the heavy pretrained ASD models.
 
 ### 4.2 age
 
@@ -109,7 +111,7 @@ limits of the assignment (see `SUBMISSION.md` of the archive).
 
 - **Model:** `mood.onnx` - EfficientNet-B0 fine-tuned on dev, input 112x112.
 - **Approach:** CREMA-D faces, weighted sampling (sad is the rarest class), camera augmentation.
-- **Results:** macro F1 0.656 (calm 0.674 / happy 0.842 / sad 0.338 / angry 0.748), race gap 0.094.
+- **Results:** macro F1 0.667 (task points 3.43), age-group gap 0.064 passes, race gap 0.121.
 - **Limitations:** dev and test actors do not overlap; `sad` is hard; the calm -> sad/angry rate (0.35)
   is above the 0.10 threshold.
 
@@ -134,7 +136,7 @@ limits of the assignment (see `SUBMISSION.md` of the archive).
 - **Model:** `teach_embed.onnx` - EfficientNet-B0 feature extractor (160x160, 1280-d).
 - **Approach:** prototypes = mean of the 5 training shots per object, cosine similarity, `unknown`
   below 0.5.
-- **Results:** known accuracy 0.081, unknown accepted 0.093.
+- **Results:** known accuracy 0.369 (fine-tuned embedding), unknown accepted 0.827.
 - **Limitations:** ImageNet features transfer poorly across the CORe50 recording sessions; stronger
   self-supervised embeddings (DINOv2/CLIP) do not fit the Pi 5 time limit.
 
