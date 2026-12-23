@@ -10,7 +10,7 @@ CLASSES = ["call", "dislike", "fist", "like", "no_gesture", "ok", "one", "palm",
 WIDTH, HEIGHT = 320, 240
 MEAN = np.array([0.485, 0.456, 0.406], np.float32) * 255
 STD = np.array([0.229, 0.224, 0.225], np.float32) * 255
-BATCH = 32
+BATCH = 8
 # below this max softmax probability we answer no_gesture (fewer false gestures on empty frames)
 CONF_THRESHOLD = 0.8
 
