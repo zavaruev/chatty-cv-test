@@ -44,7 +44,7 @@ def main(inp, out, variant="av"):
                      "face": face[idx].astype(np.float32)[None, :, None]}
             if not video_only:
                 feeds["mel"] = mel[idx].astype(np.float32)[None]
-            z = nn.run(model, feeds)[0][0]
+            z = nn.run(model, feeds)[0].reshape(-1)
             scores[idx] = 1.0 / (1.0 + np.exp(-z))
         for f, k, s in zip(faces, keys, scores):
             out_rows.append([clip, f"{k[0]:.2f}", f, f"{s:.4f}", int(s >= thr)])

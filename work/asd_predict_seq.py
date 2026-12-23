@@ -39,7 +39,7 @@ def main():
                  "face": face[idx].astype(np.float32)[None, :, None]}
         if "mel" in names:
             feeds["mel"] = mel[idx].astype(np.float32)[None]
-        z = sess.run(None, feeds)[0][0]
+        z = sess.run(None, feeds)[0].reshape(-1)
         scores[idx] = 1 / (1 + np.exp(-z))
     with open(out, "w") as f:
         f.write("clip_id,t_s,face_id,score,speaking\n")
