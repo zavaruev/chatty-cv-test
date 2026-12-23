@@ -40,9 +40,11 @@ def main(split, shard=0, nshards=1):
         rows = by_clip.get(clip, [])
         if not rows:
             continue
+        np_path = os.path.join(outdir, clip + ".npz")
+        if os.path.exists(np_path):
+            continue
         mouth, face, mel, keys, faces = asd_proc.extract_clip(clip, meta["clips"][clip], rows,
                                                              os.path.join(inp, "clips"))
-        np_path = os.path.join(outdir, clip + ".npz")
         import numpy as np
         np.savez_compressed(np_path, mouth=mouth, face=face, mel=mel, keys=keys, faces=faces,
                             has_audio=np.array([int(os.path.exists(os.path.join(inp, "clips", clip + ".wav")))]))

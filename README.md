@@ -17,7 +17,7 @@ load with `docker load -i solution.tar.gz`, tag `chatty-cv-solution:latest`, arc
 | task | main metric | value | threshold | target | task points |
 |---|---|---|---|---|---|
 | asd, av | balanced accuracy | 0.783 | 0.82 | 0.90 | 0.93 |
-| asd, v | balanced accuracy | 0.684 | 0.72 | 0.82 | 1.01 |
+| asd, v | balanced accuracy | 0.692 | 0.72 | 0.82 | 1.11 |
 | age | balanced accuracy | 0.727 | 0.68 | 0.85 | 4.78 |
 | mood | macro F1 | 0.667 | 0.65 | 0.80 | 3.43 |
 | gestures | macro F1 | 0.937 | 0.90 | 0.97 | 6.74 |
