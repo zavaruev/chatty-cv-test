@@ -6,7 +6,11 @@ that answers the robot tasks through `/solution/run <task> /in <out> [--variant 
 **Submission image:** [solution.tar.gz (release 0.0.1)](https://github.com/zavaruev/chatty-cv-test/releases/download/0.0.1/solution.tar.gz) -
 load with `docker load -i solution.tar.gz`, tag `chatty-cv-solution:latest`, architecture linux/arm64, ~218 MB.
 
+![Solution architecture](docs/img/architecture.svg)
+
 ## Results on `test`
+
+![Main metrics vs thresholds](docs/img/results.svg)
 
 | task | main metric | value | threshold | target | task points |
 |---|---|---|---|---|---|

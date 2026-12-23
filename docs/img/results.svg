@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="430" viewBox="0 0 880 430" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <style>
+    .lab { fill: #0f172a; font-size: 13px; }
+    .val { fill: #64748b; font-size: 11.5px; }
+    .ax { fill: #64748b; font-size: 11px; }
+    .bar { fill: #6366f1; }
+    .pass { fill: #16a34a; }
+    .title { fill: #0f172a; font-size: 16px; font-weight: 600; }
+    .sub { fill: #64748b; font-size: 12px; }
+  </style>
+  <text x="20" y="34" class="title">Main metric relative to the official threshold</text>
+  <text x="20" y="54" class="sub">value / threshold (1.0 = threshold). Lips: WER, lower is better (threshold / value).</text>
+
+  <!-- baseline and threshold -->
+  <line x1="170" y1="72" x2="170" y2="402" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="603" y1="72" x2="603" y2="402" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="603" y="66" text-anchor="middle" class="ax">threshold 1.0</text>
+  <text x="170" y="418" text-anchor="middle" class="ax">0</text>
+  <text x="386" y="418" text-anchor="middle" class="ax">0.5</text>
+  <text x="603" y="418" text-anchor="middle" class="ax">1.0</text>
+  <text x="820" y="418" text-anchor="middle" class="ax">1.5</text>
+
+  <g>
+    <text x="158" y="95" text-anchor="end" class="lab">asd av</text>
+    <text x="158" y="110" text-anchor="end" class="val">BA 0.670</text>
+    <rect x="170" y="84" width="354" height="18" rx="4" class="bar"/>
+
+    <text x="158" y="131" text-anchor="end" class="lab">asd v</text>
+    <text x="158" y="146" text-anchor="end" class="val">BA 0.586</text>
+    <rect x="170" y="120" width="353" height="18" rx="4" class="bar"/>
+
+    <text x="158" y="167" text-anchor="end" class="lab">age</text>
+    <text x="158" y="182" text-anchor="end" class="val">BA 0.637</text>
+    <rect x="170" y="156" width="406" height="18" rx="4" class="bar"/>
+
+    <text x="158" y="203" text-anchor="end" class="lab">mood</text>
+    <text x="158" y="218" text-anchor="end" class="val">F1 0.659</text>
+    <rect x="170" y="192" width="439" height="18" rx="4" class="pass"/>
+
+    <text x="158" y="239" text-anchor="end" class="lab">gestures</text>
+    <text x="158" y="254" text-anchor="end" class="val">F1 0.937</text>
+    <rect x="170" y="228" width="451" height="18" rx="4" class="pass"/>
+
+    <text x="158" y="275" text-anchor="end" class="lab">pose</text>
+    <text x="158" y="290" text-anchor="end" class="val">AP 0.463</text>
+    <rect x="170" y="264" width="401" height="18" rx="4" class="bar"/>
+
+    <text x="158" y="311" text-anchor="end" class="lab">notebook</text>
+    <text x="158" y="326" text-anchor="end" class="val">exact 0.014</text>
+    <rect x="170" y="300" width="7" height="18" rx="3" class="bar"/>
+
+    <text x="158" y="347" text-anchor="end" class="lab">teach</text>
+    <text x="158" y="362" text-anchor="end" class="val">known 0.369</text>
+    <rect x="170" y="336" width="355" height="18" rx="4" class="bar"/>
+
+    <text x="158" y="383" text-anchor="end" class="lab">lips</text>
+    <text x="158" y="398" text-anchor="end" class="val">WER 0.814</text>
+    <rect x="170" y="372" width="186" height="18" rx="4" class="bar"/>
+  </g>
+</svg>
