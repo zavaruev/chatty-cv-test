@@ -1,5 +1,7 @@
 # Chatty CV test - solution
 
+![Chatty CV test](docs/img/banner.svg)
+
 Solution to the Chatty computer-vision test assignment (CrazyBots): a **linux/arm64 container image**
 that answers the robot tasks through `/solution/run <task> /in <out> [--variant av|v]`.
 

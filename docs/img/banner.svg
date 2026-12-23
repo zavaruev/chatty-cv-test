@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="250" viewBox="0 0 1200 250" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.6" stop-color="#111c33"/>
+      <stop offset="1" stop-color="#16233f"/>
+    </linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1f5f9"/>
+      <stop offset="1" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .title { fill: #f8fafc; font-size: 46px; font-weight: 700; letter-spacing: -0.5px; }
+      .sub { fill: #94a3b8; font-size: 17px; }
+      .pill { fill: #1e293b; stroke: #334155; stroke-width: 1.2; }
+      .pt { fill: #cbd5e1; font-size: 14px; }
+      .accent { fill: #38bdf8; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="250" rx="0" fill="url(#bg)"/>
+  <!-- subtle dot grid -->
+  <g fill="#1e293b">
+    <circle cx="1040" cy="40" r="2"/><circle cx="1080" cy="40" r="2"/><circle cx="1120" cy="40" r="2"/><circle cx="1160" cy="40" r="2"/>
+    <circle cx="1040" cy="80" r="2"/><circle cx="1080" cy="80" r="2"/><circle cx="1120" cy="80" r="2"/><circle cx="1160" cy="80" r="2"/>
+    <circle cx="1040" cy="120" r="2"/><circle cx="1080" cy="120" r="2"/><circle cx="1120" cy="120" r="2"/><circle cx="1160" cy="120" r="2"/>
+    <circle cx="1040" cy="160" r="2"/><circle cx="1080" cy="160" r="2"/><circle cx="1120" cy="160" r="2"/><circle cx="1160" cy="160" r="2"/>
+  </g>
+
+  <!-- robot head -->
+  <g transform="translate(70, 55)">
+    <circle cx="70" cy="70" r="85" fill="url(#glow)"/>
+    <!-- antenna -->
+    <line x1="70" y1="-14" x2="70" y2="0" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="70" cy="-18" r="7" fill="#38bdf8"/>
+    <!-- ears -->
+    <rect x="-16" y="38" width="16" height="30" rx="6" fill="#64748b"/>
+    <rect x="140" y="38" width="16" height="30" rx="6" fill="#64748b"/>
+    <!-- head -->
+    <rect x="0" y="0" width="140" height="120" rx="30" fill="url(#head)"/>
+    <!-- eyes: camera lenses -->
+    <circle cx="45" cy="50" r="19" fill="#0f172a"/>
+    <circle cx="45" cy="50" r="11" fill="url(#lens)"/>
+    <circle cx="40" cy="45" r="4" fill="#e0f2fe" opacity="0.9"/>
+    <circle cx="95" cy="50" r="19" fill="#0f172a"/>
+    <circle cx="95" cy="50" r="11" fill="url(#lens)"/>
+    <circle cx="90" cy="45" r="4" fill="#e0f2fe" opacity="0.9"/>
+    <!-- mouth -->
+    <rect x="45" y="88" width="50" height="12" rx="6" fill="#0f172a"/>
+    <rect x="52" y="91" width="10" height="6" rx="3" fill="#38bdf8"/>
+    <rect x="66" y="91" width="10" height="6" rx="3" fill="#6366f1"/>
+    <rect x="80" y="91" width="8" height="6" rx="3" fill="#38bdf8"/>
+  </g>
+
+  <!-- title -->
+  <text x="280" y="108" class="title">Chatty CV test</text>
+  <text x="280" y="145" class="sub">Computer vision for a desktop robot: ASD · age · mood · gestures · pose · notebook · teach · lips</text>
+
+  <!-- pills -->
+  <g>
+    <rect x="280" y="170" width="128" height="34" rx="17" class="pill"/>
+    <text x="344" y="192" text-anchor="middle" class="pt">linux/arm64</text>
+    <rect x="420" y="170" width="96" height="34" rx="17" class="pill"/>
+    <text x="468" y="192" text-anchor="middle" class="pt">offline</text>
+    <rect x="528" y="170" width="112" height="34" rx="17" class="pill"/>
+    <text x="584" y="192" text-anchor="middle" class="pt">Pi 5 · CPU</text>
+    <rect x="652" y="170" width="150" height="34" rx="17" class="pill"/>
+    <text x="727" y="192" text-anchor="middle" class="pt">ONNX Runtime</text>
+  </g>
+
+  <!-- accent line -->
+  <rect x="280" y="80" width="56" height="4" rx="2" class="accent"/>
+</svg>
