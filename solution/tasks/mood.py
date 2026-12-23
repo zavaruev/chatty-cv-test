@@ -12,6 +12,9 @@ MEAN = np.array([0.485, 0.456, 0.406], np.float32) * 255
 STD = np.array([0.229, 0.224, 0.225], np.float32) * 255
 BATCH = 64
 TTA = False  # two passes double the runtime; the Pi time cap matters more
+# a sad/angry answer is turned into calm when calm is almost as likely
+# (tuned on dev with actor-grouped CV; reduces calm->sad/angry errors)
+MARGIN = 0.2
 # class logit offsets tuned on dev to maximise macro F1
 BIAS = np.array([0.0, 0.0, 0.0, 0.0], np.float32)
 
@@ -35,7 +38,11 @@ def main(inp, out, variant="av"):
         logits = nn.run("mood.onnx", {"input": x})[0]
         if TTA:
             logits = (logits + nn.run("mood.onnx", {"input": np.ascontiguousarray(x[:, :, :, ::-1])})[0]) / 2
-        pred = (logits + BIAS).argmax(1)
+        probs = nn.softmax(logits + BIAS)
+        pred = probs.argmax(1)
+        for j in range(len(pred)):
+            if CLASSES[pred[j]] in ("sad", "angry") and max(probs[j, 2], probs[j, 3]) - probs[j, 0] < MARGIN:
+                pred[j] = 0
         rows += [[common.image_id(n), CLASSES[int(p)]] for n, p in zip(chunk, pred)]
     common.write_csv(out, ["id", "mood"], rows)
     return 0

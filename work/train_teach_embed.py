@@ -27,9 +27,9 @@ def items(split):
     lab = list(csv.DictReader(open(os.path.join(d, "labels.csv"), encoding="utf-8")))
     known = {r["label"] for r in lab if r["label"] != "unknown"}
     out = []
-    for lab in sorted(os.listdir(os.path.join(d, "input", "train"))):
-        for f in sorted(os.listdir(os.path.join(d, "input", "train", lab))):
-            out.append((os.path.join(d, "input", "train", lab, f), lab, "train"))
+    for tr_lab in sorted(os.listdir(os.path.join(d, "input", "train"))):
+        for f in sorted(os.listdir(os.path.join(d, "input", "train", tr_lab))):
+            out.append((os.path.join(d, "input", "train", tr_lab, f), tr_lab, "train"))
     for r in lab:
         out.append((os.path.join(d, "input", "img", r["id"] + ".jpg"), r["label"], "img"))
     return out, sorted(known)
@@ -135,8 +135,8 @@ def main():
             loss = F.cross_entropy(net(x)[keep], y[keep], label_smoothing=0.1)
             loss.backward()
             opt.step()
-            tot += loss.item() * keep.sum()
-            n += keep.sum()
+            tot += loss.item() * keep.sum().item()
+            n += keep.sum().item()
         sched.step()
         print("epoch", ep + 1, "loss", round(tot / max(n, 1), 4), flush=True)
     torch.save(net.state_dict(), a.ckpt)
