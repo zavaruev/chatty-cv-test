@@ -86,3 +86,14 @@ python work/train_asd.py --variant av --epochs 40   # and --variant v
 - After any accepted model change: regenerate answers (`work/make_answers.sh`), update
   `reports/results_template.md` and `docs/SOLUTION.md`, rebuild both images and replace the
   release asset (`work/upload_release.py 0.0.1`).
+
+## Execution results (2026-12-23, after 11:00 MSK)
+
+| item | result | decision |
+|---|---|---|
+| 1. age distillation -> MobileNetV3-Small | test BA 0.586 (baseline 0.637) | rejected |
+| 1b. age distillation -> EfficientNet-B0 | test BA 0.634 (baseline 0.637) | rejected |
+| 2. mood calm-margin 0.2 | macro F1 0.656 -> 0.659, calm->sad/angry 0.347 -> 0.309, task points 1.54 -> 1.56 | deployed |
+| 3. pose fine-tune (170 dev images) | AP 0.133 (baseline 0.463) | rejected, model restored |
+| 4b. teach embedding fine-tune | known accuracy 0.081 -> 0.369 (top-1 0.397) | deployed (still below 0.45) |
+| 5. ASD extra AVA data | 46 films downloaded, clips not built | pending |
