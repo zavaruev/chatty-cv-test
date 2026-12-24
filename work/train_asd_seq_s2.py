@@ -125,14 +125,14 @@ def main():
     va, tr = tracks[:nval], tracks[nval:]
     print("tracks", len(tracks), "val", len(va), "rows", len(y), "pos", y.mean(), flush=True)
 
-    tr_dl = DataLoader(TrackDS(tr, True, vo), batch_size=a.batch, shuffle=True, num_workers=0, drop_last=True, collate_fn=collate)
+    tr_dl = DataLoader(TrackDS(tr, True, vo), batch_size=a.batch, shuffle=True, num_workers=4, drop_last=True, collate_fn=collate)
     va_dl = DataLoader(TrackDS(va, False, vo), batch_size=a.batch, num_workers=0, collate_fn=collate)
     model = SeqASDNet(use_audio=not vo).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epochs)
     pw = torch.tensor((1 - y.mean()) / max(y.mean(), 1e-3)).to(dev)
     crit = nn.BCEWithLogitsLoss(pos_weight=pw, reduction="none")
-    ckpt = f"/w/work/asdseq_{a.variant}.pt"
+    ckpt = f"/w/work/asdseq_av_s2.pt"
     best = -1
     for ep in range(a.epochs):
         model.train()

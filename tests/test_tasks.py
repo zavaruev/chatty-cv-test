@@ -105,12 +105,25 @@ def test_pose_nms_keeps_distinct_people(make_input, tmp_path, monkeypatch):
     images = [{"id": 7, "file_name": "id00.jpg", "width": 40, "height": 40}]
     inp, _ = make_input({"task": "pose", "count": 1}, n_imgs=1,
                         extra={"images.json": json.dumps(images)})
-    pred = np.zeros((1, 56, 8400), np.float32)
-    for j, cx in enumerate([100, 105, 500]):     # two overlapping detections + one far away
-        pred[0, 0:4, j] = [cx, 320, 50, 100]
-        pred[0, 4, j] = 0.9 - 0.05 * j
-        pred[0, 5:, j] = np.tile([cx, 300.0, 0.9], 17)
-    monkeypatch.setattr(nn, "run", lambda name, feeds, threads=1: [pred])
+    def make_pred(centers):
+        p = np.zeros((1, 56, 8400), np.float32)
+        for j, cx in enumerate(centers):     # two overlapping detections + one far away
+            p[0, 0:4, j] = [cx, 320, 50, 100]
+            p[0, 4, j] = 0.9 - 0.05 * j
+            p[0, 5:, j] = np.tile([cx, 300.0, 0.9], 17)
+        return p
+
+    # second call is the flipped pass: mirrored centers in the 640 letterbox
+    # (40px image, scale 16: cx_px -> (39 - cx_px) * 16 in flipped px * 16)
+    preds = [make_pred([100, 105, 500]), make_pred([524, 519, 124])]
+    state = {"i": 0}
+
+    def fake_run(name, feeds, threads=1):
+        p = preds[min(state["i"], 1)]
+        state["i"] += 1
+        return [p]
+
+    monkeypatch.setattr(nn, "run", fake_run)
     out = str(tmp_path / "pose.json")
     pose.main(inp, out)
     assert len(json.load(open(out))) == 2
@@ -120,11 +133,24 @@ def test_pose_task(make_input, tmp_path, monkeypatch):
     images = [{"id": 7, "file_name": "id00.jpg", "width": 40, "height": 40}]
     inp, _ = make_input({"task": "pose", "count": 1}, n_imgs=1,
                         extra={"images.json": json.dumps(images)})
-    pred = np.zeros((1, 56, 8400), np.float32)
-    pred[0, 0:4, 0] = [320, 320, 100, 200]     # cx cy w h in letterboxed 640 input
-    pred[0, 4, 0] = 0.9
-    pred[0, 5:, 0] = np.tile([100.0, 100.0, 0.9], 17)
-    monkeypatch.setattr(nn, "run", lambda name, feeds, threads=1: [pred])
+    def make_pred(kx):
+        p = np.zeros((1, 56, 8400), np.float32)
+        p[0, 0:4, 0] = [320, 320, 100, 200]     # cx cy w h in letterboxed 640 input
+        p[0, 4, 0] = 0.9
+        p[0, 5:, 0] = np.tile([kx, 100.0, 0.9], 17)
+        return p
+
+    # flipped pass: keypoint at letterbox x=524 mirrors to the same person
+    # (40px image: (39 - 100/16) * 16 = 524)
+    preds = [make_pred(100.0), make_pred(524.0)]
+    state = {"i": 0}
+
+    def fake_run(name, feeds, threads=1):
+        p = preds[min(state["i"], 1)]
+        state["i"] += 1
+        return [p]
+
+    monkeypatch.setattr(nn, "run", fake_run)
     out = str(tmp_path / "pose.json")
     assert pose.main(inp, out) == 0
     res = json.load(open(out))
