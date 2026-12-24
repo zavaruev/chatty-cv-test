@@ -4,7 +4,7 @@
 
 | название | ссылка | версии, части | для какой задачи | лицензия |
 |---|---|---|---|---|
-| AVA-ActiveSpeaker (разметка) | https://research.google.com/ava/ | train: 4-мин отрезки 24 фильмов задания (dev/test) + 46 дополнительных фильмов train для ASD | asd | CC BY 4.0 |
+| AVA-ActiveSpeaker (разметка) | https://research.google.com/ava/ | train: 4-мин отрезки 24 фильмов задания (dev/test) + 92 дополнительных фильма train для ASD (920 клипов, 100 572 строки; фильмы test исключены) | asd | CC BY 4.0 |
 | FairFace | https://github.com/joojs/fairface | train (dev задания), val (test задания) | age | CC BY 4.0 |
 | CREMA-D | https://github.com/CheyneyComputerScience/CREMA-D | dev/test задания | mood | ODbL / DbCL |
 | HaGRIDv2 | https://github.com/hukenovs/hagrid | проверочная часть задания | gestures | HaGRID license |
@@ -23,5 +23,6 @@
 
 ## Данные задания / Task data
 * Учили на `dev`: да. На `test` учить нельзя: не учили.
-* Из AVA-ActiveSpeaker использовали только train: да (включая 46 дополнительных фильмов train).
+* Из AVA-ActiveSpeaker использовали только train: да (включая 92 дополнительных фильма train).
+* ASD av — ансамбль из 4 моделей (исходная av, две GRU-модели с сидами 0 и 1, видео-GRU), обученных на dev + extra AVA; ASD v — видео-GRU (сид 0 на dev + extra AVA, 40 эпох).
 * Фильмы `test` из обучения исключили: да (все фильмы из `data/asd/test/manifest.tsv` и `dev` исключены из дополнительных данных).

@@ -16,14 +16,14 @@ load with `docker load -i solution.tar.gz`, tag `chatty-cv-solution:latest`, arc
 
 | task | main metric | value | threshold | target | task points |
 |---|---|---|---|---|---|
-| asd, av | balanced accuracy | 0.783 | 0.82 | 0.90 | 0.93 |
+| asd, av | balanced accuracy | 0.814 | 0.82 | 0.90 | 0.93 |
 | asd, v | balanced accuracy | 0.692 | 0.72 | 0.82 | 1.11 |
-| age | balanced accuracy | 0.727 | 0.68 | 0.85 | 4.78 |
-| mood | macro F1 | 0.667 | 0.65 | 0.80 | 3.43 |
+| age | balanced accuracy | 0.704 | 0.68 | 0.85 | 6.10 |
+| mood | macro F1 | 0.659 | 0.65 | 0.80 | 4.08 |
 | gestures | macro F1 | 0.937 | 0.90 | 0.97 | 6.74 |
-| pose | AP | 0.463 | 0.50 | 0.62 | 0.00 |
+| pose | AP | 0.496 | 0.50 | 0.62 | 3.13 |
 | notebook | lines read exactly | 0.014 | 0.95 | 0.99 | 0.00 |
-| teach | known accuracy | 0.369 | 0.45 | 0.80 | 0.00 |
+| teach | known accuracy | 0.464 | 0.45 | 0.80 | 3.08 |
 | lips | WER | 0.814 | 0.35 | 0.15 | 0.00 |
 
 Full `tools/metrics.py` outputs and the error analysis are in `reports/results_template.md`.
