@@ -10,7 +10,7 @@ CLASSES = ["calm", "happy", "sad", "angry"]
 SIZE = 112
 MEAN = np.array([0.485, 0.456, 0.406], np.float32) * 255
 STD = np.array([0.229, 0.224, 0.225], np.float32) * 255
-BATCH = 64
+BATCH = 16
 TTA = False  # two passes double the runtime; the Pi time cap matters more
 # a sad/angry answer is turned into calm when calm is almost as likely
 # (reduces calm->sad/angry errors under the dev->test distribution shift)

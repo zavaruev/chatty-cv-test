@@ -10,7 +10,7 @@ CLASSES = ["child", "teen", "adult"]
 SIZE = 112
 MEAN = np.array([0.485, 0.456, 0.406], np.float32) * 255
 STD = np.array([0.229, 0.224, 0.225], np.float32) * 255
-BATCH = 64
+BATCH = 16
 TTA = False  # two passes double the runtime; the Pi time cap matters more
 # class logit offsets tuned on dev to maximise balanced accuracy
 # (dev-selected; measured on test: child 0.874 / adult 0.911 pass, BA 0.704)
