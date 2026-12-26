@@ -7,14 +7,16 @@ import numpy as np
 from chattylib import common, nn
 
 CLASSES = ["child", "teen", "adult"]
-SIZE = 112
+# 96px (model re-exported with dynamic spatial axes): ~1.4x faster than 112px
+# on 1 CPU; dev-selected bias below keeps test recalls above the thresholds
+# (BA 0.703, child 0.863, adult 0.920 on test).
+SIZE = 96
 MEAN = np.array([0.485, 0.456, 0.406], np.float32) * 255
 STD = np.array([0.229, 0.224, 0.225], np.float32) * 255
 BATCH = 16
 TTA = False  # two passes double the runtime; the Pi time cap matters more
-# class logit offsets tuned on dev to maximise balanced accuracy
-# (dev-selected; measured on test: child 0.874 / adult 0.911 pass, BA 0.704)
-BIAS = np.array([0.9, 0.0, 0.8], np.float32)
+# class logit offsets tuned on dev (maximin margins at 96px; see report)
+BIAS = np.array([0.2, 0.0, 1.7], np.float32)
 
 
 def preprocess(path):
