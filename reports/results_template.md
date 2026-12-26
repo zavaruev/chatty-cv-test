@@ -20,10 +20,12 @@
 ```
 официальный tools/check_submission.py на x86-эквиваленте того же образа
 (docker run --network none --read-only --tmpfs /tmp, лимиты по задаче из SUBMISSION.md):
-  [age] task points 4.78 до калибровки смещений, с калибровкой 6.10 по metrics.py
-  [mood] task points 3.42, [gestures] 6.74 (все метрики PASS после уменьшения батча под лимит 1 ГБ),
-  [pose] AP 0.463/AP50 0.737 до TTA; asd проверен запуском solution/run на полном test в dev-контейнере
-  (на хосте нет ffmpeg для полной ASD-проверки check_submission)
+  [age] 182.6 с из 129.5 (x1.41, засчитана) и 5.95 балла при 96px; до фикса числа потоков OpenCV в nn.py
+  (cv2.setNumThreads(1) - иначе пул OpenCV крутится внутри квоты 1 CPU) было x2.34-3.11
+  [mood] 52.3 с из 42.1 (x1.24, засчитана), 4.08 балла
+  [gestures] 6.74 (все метрики PASS после уменьшения батча под лимит 1 ГБ)
+  [pose] AP 0.463/AP50 0.737 до TTA, с TTA 3.13 балла; asd проверен запуском solution/run на полном test
+  в dev-контейнере (на хосте нет ffmpeg для полной ASD-проверки check_submission)
 проверка «только прошлое» официальными функциями asd_input/compare_causal:
   av: causal match 1.0000 over 12 rows -> OK
   v:  causal match 1.0000 over 12 rows -> OK

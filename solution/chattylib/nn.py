@@ -5,6 +5,10 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
+# The checker runs each task with a 1-CPU quota; OpenCV's own thread pool
+# would spin inside that quota and slow the per-image resize/preprocess down.
+cv2.setNumThreads(1)
+
 MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
 
 _SESSIONS = {}
